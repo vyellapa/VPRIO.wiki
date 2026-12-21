@@ -4,7 +4,7 @@ Mount the reference data read-only at `/data`, and the folder holding the case's
 are written to the folder named by `--out`.
 
 ```bash
-docker run --rm -v /srv/vprio-data:/data:ro -v "$PWD":/case vyellapa/vprio:0.1.4 \
+docker run --rm -v /srv/vprio-data:/data:ro -v "$PWD":/case vyellapa/vprio:0.1.6 \
   vprio run --vcf /case/trio.vcf.gz --ped /case/family.ped --hpo-file /case/hpo.txt --out /case/results
 ```
 
@@ -61,6 +61,7 @@ the run and names its line number, so a mistyped term is never skipped silently.
 
 Any of these forms:
 - one HGNC symbol or Ensembl gene ID (`ENSG…`) per line
+- a BED (chrom, start, end, symbol; any Ensembl gene ID column is read too)
 - a TSV or CSV with a header row. The gene column may be called `gene`, `gene_symbol`, `symbol`,
   `hgnc_symbol`, `gene symbol` or `entity_name`. An optional inheritance column may be called
   `mode_of_inheritance`, `model_of_inheritance`, `inheritance` or `moi`. An optional confidence column may
@@ -87,13 +88,13 @@ vprio run --vcf /case/trio.vcf.gz --ped /case/family.ped --gene-list epilepsy=/c
   --gene-list-mode filter --out /case/results
 ```
 
-In the image, each command runs as `docker run ... vyellapa/vprio:0.1.4 vprio run ...`.
+In the image, each command runs as `docker run ... vyellapa/vprio:0.1.6 vprio run ...`.
 
 ## Singletons and trios
 
 | Inheritance | Singleton | Trio |
 | --- | --- | --- |
-| De novo | Cannot be detected | Detected. Flagged when a parent's read depth is below 10 |
+| De novo | Cannot be detected | Detected. In doubt (flagged, PS2/PM6 not counted) when a parent's read depth is below 10, or when the VCF carries GATK's PossibleDeNovo annotation and it does not call the variant high confidence. Only a de novo VUS with a predicted effect (HIGH or MODERATE impact, a canonical or 5th-base splice change, or PP3) can reach tier 2 |
 | Dominant | Fits | Does not fit when inherited from an unaffected parent. Flagged when the parent's affected status is unknown |
 | Compound heterozygous | Fits, flagged "phase unknown" unless phased genotypes in the VCF settle it | Fits when the variants came one from each parent. Does not fit when both came from the same parent. Flagged "phase unknown" when one is de novo |
 | Homozygous | Fits | Does not fit when an unaffected parent is also homozygous. Flagged when a parent is not a carrier: check for a deletion or uniparental disomy |
